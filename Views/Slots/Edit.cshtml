@@ -1,0 +1,40 @@
+@model ParkingSlot
+@{
+    ViewData["Title"] = "Edit Slot";
+    ViewData["Subtitle"] = "Update slot details or put it in maintenance";
+}
+
+<div class="form-clean">
+    <form method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3">
+            <label asp-for="SlotNumber" class="form-label"></label>
+            <input asp-for="SlotNumber" class="form-control" maxlength="20" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Zone" class="form-label"></label>
+            <input asp-for="Zone" class="form-control" maxlength="50" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="VehicleType" class="form-label"></label>
+            <select asp-for="VehicleType" class="form-select">
+                @foreach (var t in AppConstants.VehicleTypes)
+                {
+                    <option value="@t">@t</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select">
+                <option value="Available">Available</option>
+                <option value="Maintenance">Maintenance</option>
+            </select>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary">Update Slot</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>

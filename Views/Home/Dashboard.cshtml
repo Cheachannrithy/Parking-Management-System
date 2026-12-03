@@ -1,0 +1,137 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "Live overview of the parking lot";
+}
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div>
+            <div class="stat-label">Total Slots</div>
+            <div class="stat-value">@Model.TotalSlots</div>
+            <div class="stat-sub">@Model.MaintenanceSlots in maintenance</div>
+        </div>
+        <div class="stat-icon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div>
+            <div class="stat-label">Available</div>
+            <div class="stat-value">@Model.AvailableSlots</div>
+            <div class="stat-sub">free to use right now</div>
+        </div>
+        <div class="stat-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div>
+            <div class="stat-label">Occupied</div>
+            <div class="stat-value">@Model.OccupiedSlots</div>
+            <div class="stat-sub">@Model.TodayEntries vehicles entered today</div>
+        </div>
+        <div class="stat-icon orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14"/><path d="M6 17l1.5-6h9L18 17"/><path d="M7 17v2"/><path d="M17 17v2"/></svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div>
+            <div class="stat-label">Income Today</div>
+            <div class="stat-value">$@Model.TodayIncome.ToString("N2")</div>
+            <div class="stat-sub">from completed visits</div>
+        </div>
+        <div class="stat-icon red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+    </div>
+</div>
+
+<div class="card-clean mb-4">
+    <div class="page-header" style="margin-bottom:14px;">
+        <div>
+            <h2>Slot Map</h2>
+            <div class="legend mt-1">
+                <span class="l-free">Available</span>
+                <span class="l-busy">Occupied</span>
+                <span class="l-maint">Maintenance</span>
+            </div>
+        </div>
+        <a class="btn btn-primary" asp-controller="Parking" asp-action="CheckIn">+ Check In Vehicle</a>
+    </div>
+
+    @if (!Model.Slots.Any())
+    {
+        <div class="empty-state">No parking slots yet.</div>
+    }
+    else
+    {
+        <div class="slot-grid">
+            @foreach (var s in Model.Slots)
+            {
+                var css = s.Status == "Available" ? "free" : s.Status == "Occupied" ? "busy" : "maint";
+                var label = s.Status == "Occupied" && Model.PlateBySlot.ContainsKey(s.Id) ? Model.PlateBySlot[s.Id] : s.Status;
+                <div class="slot-tile @css">
+                    <div class="slot-no">@s.SlotNumber</div>
+                    <div class="slot-meta">@s.VehicleType</div>
+                    <div class="slot-state">@label</div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<div class="card-clean">
+    <div class="page-header" style="margin-bottom:14px;">
+        <div>
+            <h2>Recent Activity</h2>
+            <div class="page-sub">Latest vehicles to arrive</div>
+        </div>
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="Parking" asp-action="History">View history</a>
+    </div>
+
+    @if (!Model.Recent.Any())
+    {
+        <div class="empty-state">No parking activity yet.</div>
+    }
+    else
+    {
+        <div class="table-clean-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr>
+                        <th>Plate</th>
+                        <th>Type</th>
+                        <th>Slot</th>
+                        <th>Entry</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in Model.Recent)
+                {
+                    <tr>
+                        <td><strong>@r.PlateNumber</strong></td>
+                        <td>@r.VehicleType</td>
+                        <td>@r.ParkingSlot?.SlotNumber</td>
+                        <td>@r.EntryTime.ToString("MMM d, HH:mm")</td>
+                        <td>
+                            @if (r.ExitTime == null)
+                            {
+                                <span class="badge-soft orange">Parked</span>
+                            }
+                            else
+                            {
+                                <span class="badge-soft green">Completed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parking System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/css/site.css" rel="stylesheet" />
+    <link href="~/css/parking.css" rel="stylesheet" />
+</head>
+<body>
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isAdmin = User.IsInRole("Admin");
+    var fullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "";
+}
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-mark">P</span>
+            <span>Parking System</span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Overview</div>
+            <a class="sidebar-link @(ctrl == "Home" ? "active" : "")" asp-controller="Home" asp-action="Dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                Dashboard
+            </a>
+
+            <div class="nav-section">Operations</div>
+            <a class="sidebar-link @(ctrl == "Parking" && (act == "Index" || act == "CheckOut") ? "active" : "")" asp-controller="Parking" asp-action="Index">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14"/><path d="M6 17l1.5-6h9L18 17"/><path d="M7 17v2"/><path d="M17 17v2"/></svg>
+                Parked Now
+            </a>
+            <a class="sidebar-link @(ctrl == "Parking" && act == "CheckIn" ? "active" : "")" asp-controller="Parking" asp-action="CheckIn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+                Check In
+            </a>
+            <a class="sidebar-link @(ctrl == "Parking" && (act == "History" || act == "Receipt") ? "active" : "")" asp-controller="Parking" asp-action="History">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                History
+            </a>
+            <a class="sidebar-link @(ctrl == "Slots" ? "active" : "")" asp-controller="Slots" asp-action="Index">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                Parking Slots
+            </a>
+
+            @if (isAdmin)
+            {
+                <div class="nav-section">Administration</div>
+                <a class="sidebar-link @(ctrl == "Rates" ? "active" : "")" asp-controller="Rates" asp-action="Index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Rates
+                </a>
+                <a class="sidebar-link @(ctrl == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Users
+                </a>
+                <a class="sidebar-link @(ctrl == "Reports" ? "active" : "")" asp-controller="Reports" asp-action="Index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                    Reports
+                </a>
+            }
+        </nav>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="sidebar-user">
+                <div class="user-name">@fullName</div>
+                <div class="user-role">@(isAdmin ? "Administrator" : "Staff")</div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="btn btn-outline-secondary btn-sm">Log out</button>
+                </form>
+            </div>
+        }
+    </aside>
+
+    <div class="main-area">
+        <div class="topbar">
+            <div>
+                <h1>@(ViewData["Title"] ?? "Parking System")</h1>
+                @if (ViewData["Subtitle"] != null)
+                {
+                    <div class="subtitle">@ViewData["Subtitle"]</div>
+                }
+            </div>
+        </div>
+        <main class="content">
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert-clean">@TempData["Error"]</div>
+            }
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert-success-clean">@TempData["Success"]</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+</div>
+</body>
+</html>

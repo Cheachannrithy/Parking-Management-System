@@ -1,0 +1,34 @@
+@model ParkingRecord
+@{
+    ViewData["Title"] = "Receipt";
+    ViewData["Subtitle"] = "Parking payment receipt";
+}
+
+<div class="receipt">
+    <div class="card-clean">
+        <div class="text-center mb-3">
+            <strong style="font-size:1.1rem;">Parking System</strong>
+            <div class="page-sub">Receipt #@Model.Id.ToString("00000")</div>
+        </div>
+
+        <ul class="detail-list">
+            <li><span class="k">Plate number</span><span class="v">@Model.PlateNumber</span></li>
+            <li><span class="k">Vehicle type</span><span class="v">@Model.VehicleType</span></li>
+            <li><span class="k">Slot</span><span class="v">@Model.ParkingSlot?.SlotNumber</span></li>
+            <li><span class="k">Entry</span><span class="v">@Model.EntryTime.ToString("MMM d, yyyy HH:mm")</span></li>
+            <li><span class="k">Exit</span><span class="v">@Model.ExitTime?.ToString("MMM d, yyyy HH:mm")</span></li>
+            <li><span class="k">Hours charged</span><span class="v">@Model.HoursCharged</span></li>
+            <li><span class="k">Payment method</span><span class="v">@Model.PaymentMethod</span></li>
+        </ul>
+
+        <div class="fee-box">
+            <div class="fee-label">Total paid</div>
+            <div class="fee-value">$@((Model.Fee ?? 0m).ToString("N2"))</div>
+        </div>
+
+        <div class="d-flex gap-2 no-print">
+            <button class="btn btn-primary" onclick="window.print()">Print</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Back to Parked Now</a>
+        </div>
+    </div>
+</div>

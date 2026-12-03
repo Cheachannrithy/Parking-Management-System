@@ -1,0 +1,32 @@
+@model IEnumerable<ParkingRate>
+@{
+    ViewData["Title"] = "Rates";
+    ViewData["Subtitle"] = "Hourly parking price for each vehicle type";
+}
+
+<div class="page-header">
+    <div>
+        <h2>Hourly Rates</h2>
+        <div class="page-sub">Every started hour is charged, with a one hour minimum</div>
+    </div>
+</div>
+
+<div class="table-clean-wrap">
+    <table class="table-clean">
+        <thead>
+            <tr><th>Vehicle Type</th><th>Rate per Hour</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td><strong>@r.VehicleType</strong></td>
+                <td>$@r.HourlyRate.ToString("N2")</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@r.Id">Edit</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

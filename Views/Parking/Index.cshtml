@@ -1,0 +1,58 @@
+@model IEnumerable<ParkingRecord>
+@{
+    ViewData["Title"] = "Parked Now";
+    ViewData["Subtitle"] = "Vehicles currently inside the parking lot";
+}
+
+<div class="page-header">
+    <div>
+        <h2>Currently Parked</h2>
+        <div class="page-sub">@Model.Count() vehicle@(Model.Count() == 1 ? "" : "s") inside</div>
+    </div>
+    <a class="btn btn-primary" asp-action="CheckIn">+ Check In Vehicle</a>
+</div>
+
+<form class="search-bar" method="get">
+    <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by plate or owner" />
+    <button class="btn btn-outline-secondary">Search</button>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="card-clean empty-state">No vehicles are parked right now.</div>
+}
+else
+{
+    <div class="table-clean-wrap">
+        <table class="table-clean">
+            <thead>
+                <tr>
+                    <th>Plate</th>
+                    <th>Type</th>
+                    <th>Slot</th>
+                    <th>Owner</th>
+                    <th>Entry</th>
+                    <th>Duration</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                var d = DateTime.Now - r.EntryTime;
+                <tr>
+                    <td><strong>@r.PlateNumber</strong></td>
+                    <td>@r.VehicleType</td>
+                    <td><span class="badge-soft gray">@r.ParkingSlot?.SlotNumber</span></td>
+                    <td>@(string.IsNullOrWhiteSpace(r.OwnerName) ? "-" : r.OwnerName)</td>
+                    <td>@r.EntryTime.ToString("MMM d, HH:mm")</td>
+                    <td>@($"{(int)d.TotalHours}h {d.Minutes}m")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-primary" asp-action="CheckOut" asp-route-id="@r.Id">Check Out</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

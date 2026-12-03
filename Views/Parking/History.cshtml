@@ -1,0 +1,62 @@
+@model IEnumerable<ParkingRecord>
+@{
+    ViewData["Title"] = "History";
+    ViewData["Subtitle"] = "Completed parking visits and payments";
+}
+
+<div class="page-header">
+    <div>
+        <h2>Parking History</h2>
+        <div class="page-sub">Showing up to 200 most recent completed visits</div>
+    </div>
+</div>
+
+<form class="search-bar" method="get">
+    <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by plate or owner" />
+    <input name="from" type="date" value="@ViewBag.From" class="form-control" style="max-width:170px;" />
+    <input name="to" type="date" value="@ViewBag.To" class="form-control" style="max-width:170px;" />
+    <button class="btn btn-outline-secondary">Filter</button>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="card-clean empty-state">No completed visits found.</div>
+}
+else
+{
+    <div class="table-clean-wrap">
+        <table class="table-clean">
+            <thead>
+                <tr>
+                    <th>Plate</th>
+                    <th>Type</th>
+                    <th>Slot</th>
+                    <th>Entry</th>
+                    <th>Exit</th>
+                    <th>Hours</th>
+                    <th>Fee</th>
+                    <th>Payment</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td><strong>@r.PlateNumber</strong></td>
+                    <td>@r.VehicleType</td>
+                    <td>@r.ParkingSlot?.SlotNumber</td>
+                    <td>@r.EntryTime.ToString("MMM d, HH:mm")</td>
+                    <td>@r.ExitTime?.ToString("MMM d, HH:mm")</td>
+                    <td>@r.HoursCharged</td>
+                    <td>$@((r.Fee ?? 0m).ToString("N2"))</td>
+                    <td><span class="badge-soft gray">@r.PaymentMethod</span></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Receipt" asp-route-id="@r.Id">Receipt</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

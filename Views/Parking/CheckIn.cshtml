@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = "Check In";
+    ViewData["Subtitle"] = "Record a vehicle entering the parking lot";
+    var slots = ViewBag.Slots as List<ParkingSlot> ?? new();
+}
+
+<div class="form-clean">
+    @if (!slots.Any())
+    {
+        <div class="alert-clean">There are no available slots right now.</div>
+    }
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label" for="plateNumber">Plate Number</label>
+            <input id="plateNumber" name="plateNumber" class="form-control" maxlength="20" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="vehicleType">Vehicle Type</label>
+            <select id="vehicleType" name="vehicleType" class="form-select" required>
+                @foreach (var t in AppConstants.VehicleTypes)
+                {
+                    <option value="@t">@t</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="slotId">Parking Slot</label>
+            <select id="slotId" name="slotId" class="form-select" required>
+                <option value="">Select an available slot</option>
+                @foreach (var s in slots)
+                {
+                    <option value="@s.Id" data-type="@s.VehicleType">@s.SlotNumber (@s.VehicleType, @s.Zone)</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="ownerName">Owner Name (optional)</label>
+            <input id="ownerName" name="ownerName" class="form-control" maxlength="100" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="phone">Phone (optional)</label>
+            <input id="phone" name="phone" class="form-control" maxlength="30" />
+        </div>
+        <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary">Check In</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Only offer slots that match the chosen vehicle type.
+    (function () {
+        var typeSel = document.getElementById('vehicleType');
+        var slotSel = document.getElementById('slotId');
+        function filterSlots() {
+            for (var i = 0; i < slotSel.options.length; i++) {
+                var o = slotSel.options[i];
+                if (!o.value) continue;
+                var ok = o.getAttribute('data-type') === typeSel.value;
+                o.disabled = !ok;
+                o.hidden = !ok;
+            }
+            var chosen = slotSel.options[slotSel.selectedIndex];
+            if (chosen && chosen.disabled) slotSel.value = '';
+        }
+        typeSel.addEventListener('change', filterSlots);
+        filterSlots();
+    })();
+</script>

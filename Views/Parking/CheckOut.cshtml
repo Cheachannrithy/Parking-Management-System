@@ -1,0 +1,39 @@
+@model CheckOutViewModel
+@{
+    ViewData["Title"] = "Check Out";
+    ViewData["Subtitle"] = "Review the fee and record the payment";
+    var r = Model.Record;
+}
+
+<div class="form-clean">
+    <ul class="detail-list">
+        <li><span class="k">Plate number</span><span class="v">@r.PlateNumber</span></li>
+        <li><span class="k">Vehicle type</span><span class="v">@r.VehicleType</span></li>
+        <li><span class="k">Slot</span><span class="v">@r.ParkingSlot?.SlotNumber</span></li>
+        <li><span class="k">Entry time</span><span class="v">@r.EntryTime.ToString("MMM d, yyyy HH:mm")</span></li>
+        <li><span class="k">Exit time</span><span class="v">@Model.ExitTime.ToString("MMM d, yyyy HH:mm")</span></li>
+        <li><span class="k">Hours charged</span><span class="v">@Model.Hours</span></li>
+        <li><span class="k">Rate per hour</span><span class="v">$@Model.Rate.ToString("N2")</span></li>
+    </ul>
+
+    <div class="fee-box">
+        <div class="fee-label">Total to pay</div>
+        <div class="fee-value">$@Model.Fee.ToString("N2")</div>
+    </div>
+
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label" for="paymentMethod">Payment Method</label>
+            <select id="paymentMethod" name="paymentMethod" class="form-select">
+                @foreach (var m in AppConstants.PaymentMethods)
+                {
+                    <option value="@m">@m</option>
+                }
+            </select>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary">Confirm Payment and Check Out</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>

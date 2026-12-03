@@ -1,0 +1,69 @@
+@model IEnumerable<ParkingSlot>
+@{
+    ViewData["Title"] = "Parking Slots";
+    ViewData["Subtitle"] = "All slots and their current status";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="page-header">
+    <div>
+        <h2>All Slots</h2>
+        <div class="page-sub">@Model.Count() slot@(Model.Count() == 1 ? "" : "s") in total</div>
+    </div>
+    @if (isAdmin)
+    {
+        <a class="btn btn-primary" asp-action="Create">+ Add Slot</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card-clean empty-state">No parking slots yet.</div>
+}
+else
+{
+    <div class="table-clean-wrap">
+        <table class="table-clean">
+            <thead>
+                <tr>
+                    <th>Slot</th>
+                    <th>Zone</th>
+                    <th>Vehicle Type</th>
+                    <th>Status</th>
+                    @if (isAdmin) { <th></th> }
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td><strong>@s.SlotNumber</strong></td>
+                    <td>@s.Zone</td>
+                    <td>@s.VehicleType</td>
+                    <td>
+                        @if (s.Status == "Available")
+                        {
+                            <span class="badge-soft green">Available</span>
+                        }
+                        else if (s.Status == "Occupied")
+                        {
+                            <span class="badge-soft orange">Occupied</span>
+                        }
+                        else
+                        {
+                            <span class="badge-soft gray">Maintenance</span>
+                        }
+                    </td>
+                    @if (isAdmin)
+                    {
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@s.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Delete" asp-route-id="@s.Id">Delete</a>
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
